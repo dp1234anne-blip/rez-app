@@ -1,0 +1,9 @@
+{
+  "name": "Rez — Educational Study App",
+  "short_name": "Rez",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#131314",
+  "theme_color": "#131314",
+  "description": "Fast educational AI study workspace with file uploads and document creation."
+}
