@@ -1,0 +1,18 @@
+{
+  "name": "rez-app",
+  "version": "1.0.0",
+  "description": "Rez — Educational AI App & Study Workspace",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1",
+    "openai": "^4.56.0",
+    "pdf-parse": "^1.1.1",
+    "@google/genai": "^0.1.2"
+  }
+}
