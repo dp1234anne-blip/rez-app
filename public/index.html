@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#131314" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Rez — Fast Educational AI App</title>
+  <style>
+    :root {
+      --bg: #131314;
+      --sidebar: #1e1f20;
+      --surface: #1e1f20;
+      --surface-hover: #282a2c;
+      --text: #e3e3e3;
+      --muted: #9aa0a6;
+      --accent: #8ab4f8;
+      --accent-green: #81c995;
+      --border: #333537;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Google Sans", "Segoe UI", system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100vh; display: flex; overflow: hidden; }
+    .sidebar {
+      width: 255px; background: var(--sidebar); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 14px; gap: 10px; flex-shrink: 0;
+    }
+    @media (max-width: 820px) { .sidebar { display: none; } }
+    .brand { font-size: 1.25rem; font-weight: 700; color: #fff; }
+    .edu-badge { font-size: 0.72rem; background: #133827; color: var(--accent-green); padding: 3px 9px; border-radius: 999px; font-weight: 700; width: fit-content; }
+    .new-btn {
+      background: #282a2c; color: var(--text); border: 1px solid var(--border); border-radius: 999px;
+      padding: 10px 14px; font-weight: 600; cursor: pointer; text-align: left; font-size: 0.88rem;
+    }
+    .mode-item {
+      padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 0.85rem; color: var(--muted);
+    }
+    .mode-item:hover { background: var(--surface-hover); color: var(--text); }
+    .mode-item.active { background: #004a77; color: #c2e7ff; font-weight: 600; }
+    .main { flex: 1; display: flex; flex-direction: column; height: 100vh; position: relative; }
+    .topbar {
+      padding: 12px 20px; border-bottom: 1px solid var(--border); display: flex;
+      justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .chat-stream {
+      flex: 1; overflow-y: auto; padding: 20px 16px 155px; max-width: 860px; width: 100%; margin: 0 auto;
+    }
+    .welcome h1 {
+      font-size: 1.9rem; font-weight: 700;
+      background: linear-gradient(90deg, #8ab4f8, #81c995);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    .welcome p { color: var(--muted); margin-bottom: 18px; }
+    .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .chip {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; cursor: pointer; font-size: 0.86rem; line-height: 1.4;
+    }
+    .chip:hover { border-color: var(--accent); background: var(--surface-hover); }
+    .msg { margin-bottom: 20px; display: flex; flex-direction: column; }
+    .msg.user { align-items: flex-end; }
+    .user-bubble {
+      background: #282a2c; padding: 11px 15px; border-radius: 18px 18px 4px 18px;
+      max-width: 82%; font-size: 0.94rem; line-height: 1.5; white-space: pre-wrap;
+    }
+    .file-badge {
+      display: inline-block; background: #133827; color: var(--accent-green);
+      font-size: 0.76rem; padding: 3px 9px; border-radius: 8px; margin-bottom: 6px; font-weight: 600;
+    }
+    .thinking-toggle { font-size: 0.78rem; color: var(--muted); cursor: pointer; margin-bottom: 6px; }
+    .thinking-box {
+      background: #18191b; border-left: 2px solid var(--accent); padding: 8px 12px;
+      font-size: 0.8rem; color: var(--muted); border-radius: 6px; margin-bottom: 8px; display: none;
+    }
+    .ai-text { font-size: 0.95rem; line-height: 1.65; white-space: pre-wrap; }
+    .doc-card {
+      margin-top: 12px; background: #181a1d; border: 1px solid #3c4043; border-radius: 14px; overflow: hidden;
+    }
+    .doc-header {
+      background: #22252a; padding: 11px 15px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--border);
+    }
+    .doc-btn {
+      background: #004a77; color: #c2e7ff; border: none; padding: 6px 11px; border-radius: 8px;
+      font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .doc-btn.sec { background: #2d3035; color: var(--text); }
+    .doc-body { padding: 15px; max-height: 340px; overflow-y: auto; font-size: 0.89rem; line-height: 1.58; }
+    .doc-sec { margin-bottom: 12px; }
+    .doc-sec h4 { color: var(--accent-green); margin-bottom: 4px; }
+    .composer-wrap {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, var(--bg) 25%); padding: 10px 16px 14px;
+    }
+    .composer {
+      max-width: 860px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 10px 14px;
+    }
+    .att-pill {
+      display: none; justify-content: space-between; align-items: center; background: #282a2c;
+      padding: 5px 11px; border-radius: 10px; margin-bottom: 8px; font-size: 0.8rem; color: #c2e7ff;
+    }
+    .composer textarea {
+      width: 100%; background: transparent; border: none; color: var(--text); resize: none;
+      font-size: 0.95rem; outline: none; max-height: 120px; line-height: 1.4;
+    }
+    .bar { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      background: #282a2c; color: var(--text); border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 12px; font-size: 0.78rem; cursor: pointer;
+    }
+    .pill.on { background: #004a77; border-color: var(--accent); color: #c2e7ff; }
+    .send-btn {
+      background: var(--accent); color: #041e49; border: none; border-radius: 999px;
+      padding: 8px 18px; font-weight: 700; cursor: pointer; font-size: 0.85rem;
+    }
+    .note { text-align: center; font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">✦ Rez</div>
+    <div class="edu-badge">📚 Educational Purposes Only</div>
+    <button class="new-btn" onclick="resetChat()">+ New Study Session</button>
+    <div class="mode-item active" onclick="setMode('Fast Step-by-Step Tutor', this)">⚡ Fast Step-by-Step Tutor</div>
+    <div class="mode-item" onclick="setMode('Document & Notes Creator', this)">📄 Create Study Document</div>
+    <div class="mode-item" onclick="setMode('CBC Pathways & Projects', this)">🇰🇪 CBC Pathways & Projects</div>
+    <div class="mode-item" onclick="setMode('Teacher Lesson Plans', this)">🍎 Teacher Lesson Plans</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div id="modeTitle" style="font-weight:600;font-size:0.94rem;">⚡ Fast Step-by-Step Tutor</div>
+      <span style="font-size:0.78rem;color:var(--muted);">Rez App</span>
+    </div>
+
+    <div class="chat-stream" id="chatStream">
+      <div class="welcome" id="welcome">
+        <h1>Rez — Learn fast, build notes</h1>
+        <p>Ask any school topic, upload notes or textbook photos, or tell me to create a study document.</p>
+        <div class="chips">
+          <div class="chip" onclick="quickAsk('Explain simultaneous equations step by step with why each step works.')">📐 Simultaneous equations step-by-step</div>
+          <div class="chip" onclick="quickAsk('Create a document on Osmosis and Diffusion with examples and practice questions.')">📄 Create a study document</div>
+          <div class="chip" onclick="quickAsk('Explain CBC Senior School STEM pathway subjects and a practical project idea.')">🇰🇪 CBC STEM pathway & project</div>
+          <div class="chip" onclick="quickAsk('Create a 40-minute lesson plan and rubric on Chemical Bonding.')">🍎 Lesson plan & rubric</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="composer">
+        <div class="att-pill" id="attPill">
+          <span id="attName">📎 file</span>
+          <button type="button" onclick="clearFile()" style="background:none;border:none;color:#f28b82;cursor:pointer;font-weight:700;">✕</button>
+        </div>
+        <textarea id="prompt" rows="2" placeholder="Ask Rez a study question, attach a file, or say 'Create a document on...'"></textarea>
+        <div class="bar">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="file" id="fileInp" accept=".pdf,.txt,.md,.csv,image/*" style="display:none;" onchange="pickFile(this)" />
+            <button type="button" class="pill" onclick="document.getElementById('fileInp').click()">📎 Upload File</button>
+            <button type="button" class="pill" id="docBtn" onclick="toggleDoc()">📄 Document: Off</button>
+          </div>
+          <button type="button" class="send-btn" id="sendBtn" onclick="send()">Send ➤</button>
+        </div>
+      </div>
+      <div class="note">Rez • Strictly for educational purposes only.</div>
+    </div>
+  </main>
+
+  <script>
+    let mode = "Fast Step-by-Step Tutor";
+    let forceDoc = false;
+    let fileObj = null;
+    let history = [];
+    const docs = [];
+
+    function setMode(m, el) {
+      mode = m;
+      document.getElementById("modeTitle").textContent = m;
+      if (el) {
+        document.querySelectorAll(".mode-item").forEach((x) => x.classList.remove("active"));
+        el.classList.add("active");
+      }
+      if (m.includes("Document")) {
+        forceDoc = true;
+        syncDocBtn();
+      }
+    }
+
+    function toggleDoc() {
+      forceDoc = !forceDoc;
+      syncDocBtn();
+    }
+
+    function syncDocBtn() {
+      const b = document.getElementById("docBtn");
+      b.classList.toggle("on", forceDoc);
+      b.textContent = forceDoc ? "📄 Document: ON" : "📄 Document: Off";
+    }
+
+    function pickFile(inp) {
+      if (!inp.files || !inp.files[0]) return;
+      fileObj = inp.files[0];
+      document.getElementById("attName").textContent = `📎 ${fileObj.name}`;
+      document.getElementById("attPill").style.display = "flex";
+    }
+
+    function clearFile() {
+      fileObj = null;
+      document.getElementById("fileInp").value = "";
+      document.getElementById("attPill").style.display = "none";
+    }
+
+    function quickAsk(t) {
+      document.getElementById("prompt").value = t;
+      send();
+    }
+
+    function resetChat() {
+      history = [];
+      clearFile();
+      document.getElementById("chatStream").innerHTML = `
+        <div class="welcome" id="welcome">
+          <h1>New Rez session</h1>
+          <p>Ask a question, upload notes, or tell me to create a study document.</p>
+        </div>`;
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderDoc(doc) {
+      const id = docs.push(doc) - 1;
+      const secs = (doc.sections || [])
+        .map((s) => `<div class="doc-sec"><h4>${esc(s.heading)}</h4><div style="white-space:pre-wrap;">${esc(s.body)}</div></div>`)
+        .join("");
+      return `
+        <div class="doc-card">
+          <div class="doc-header">
+            <div>
+              <div style="font-weight:700;color:#c2e7ff;">📄 ${esc(doc.title || "Rez Study Document")}</div>
+              <div style="font-size:0.74rem;color:var(--muted);">${esc(doc.subtitle || "")}</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="doc-btn" onclick="saveDoc(${id})">⬇ .DOC</button>
+              <button class="doc-btn sec" onclick="saveMd(${id})">⬇ .MD</button>
+            </div>
+          </div>
+          <div class="doc-body">
+            ${secs}
+            ${doc.practiceCheck ? `<div class="doc-sec" style="border-top:1px solid var(--border);padding-top:10px;"><h4>Practice Check</h4><div style="white-space:pre-wrap;">${esc(doc.practiceCheck)}</div></div>` : ""}
+          </div>
+        </div>`;
+    }
+
+    function saveDoc(id) {
+      const d = docs[id];
+      if (!d) return;
+      const html = `<html><head><meta charset="utf-8"></head><body style="font-family:Calibri,sans-serif;"><h1>${esc(d.title)}</h1><p>${esc(d.subtitle || "")}</p>${(d.sections || []).map((s) => `<h2>${esc(s.heading)}</h2><p>${esc(s.body).replace(/\n/g, "<br/>")}</p>`).join("")}${d.practiceCheck ? `<h2>Practice Check</h2><p>${esc(d.practiceCheck).replace(/\n/g, "<br/>")}</p>` : ""}</body></html>`;
+      const blob = new Blob([html], { type: "application/msword" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(d.title || "Rez_Document").replace(/[^a-z0-9]/gi, "_")}.doc`;
+      a.click();
+    }
+
+    function saveMd(id) {
+      const d = docs[id];
+      if (!d) return;
+      const md = [`# ${d.title}`, "", ...(d.sections || []).map((s) => `## ${s.heading}\n\n${s.body}\n`), d.practiceCheck ? `## Practice Check\n\n${d.practiceCheck}` : ""].join("\n");
+      const blob = new Blob([md], { type: "text/markdown" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(d.title || "Rez_Document").replace(/[^a-z0-9]/gi, "_")}.md`;
+      a.click();
+    }
+
+    document.getElementById("prompt").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        send();
+      }
+    });
+
+    async function send() {
+      const inp = document.getElementById("prompt");
+      const btn = document.getElementById("sendBtn");
+      const stream = document.getElementById("chatStream");
+      const msg = inp.value.trim();
+      if (!msg && !fileObj) return;
+
+      const w = document.getElementById("welcome");
+      if (w) w.remove();
+
+      const uDiv = document.createElement("div");
+      uDiv.className = "msg user";
+      uDiv.innerHTML = `${fileObj ? `<div class="file-badge">📎 ${esc(fileObj.name)}</div>` : ""}<div class="user-bubble">${esc(msg || "Explain this file")}</div>`;
+      stream.appendChild(uDiv);
+
+      const fd = new FormData();
+      fd.append("message", msg);
+      fd.append("mode", mode);
+      fd.append("forceDoc", String(forceDoc));
+      fd.append("history", JSON.stringify(history));
+      if (fileObj) fd.append("file", fileObj);
+
+      inp.value = "";
+      clearFile();
+      btn.disabled = true;
+
+      const aDiv = document.createElement("div");
+      aDiv.className = "msg";
+      aDiv.innerHTML = `<div class="ai-text" style="color:var(--muted);">⚡ Rez is preparing your explanation...</div>`;
+      stream.appendChild(aDiv);
+      stream.scrollTop = stream.scrollHeight;
+
+      try {
+        const res = await fetch("/api/chat", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed");
+
+        history.push({ role: "user", content: msg || "Uploaded study material" });
+        history.push({ role: "assistant", content: data.reply });
+
+        aDiv.innerHTML = `
+          <div class="thinking-toggle" onclick="const b=this.nextElementSibling; b.style.display=b.style.display==='block'?'none':'block';">⚡ Rez study notes ▾</div>
+          <div class="thinking-box">${esc(data.thinking || "")}</div>
+          <div class="ai-text">${esc(data.reply)}</div>
+          ${data.document ? renderDoc(data.document) : ""}
+        `;
+      } catch (err) {
+        aDiv.innerHTML = `<div class="ai-text" style="color:#f28b82;">Error: ${esc(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        stream.scrollTop = stream.scrollHeight;
+      }
+    }
+  </script>
+</body>
+</html>
